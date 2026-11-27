@@ -170,8 +170,8 @@ The compiler is built stage by stage. Each stage has its own module and contract
 2. **Parser:** check the token sequence against the grammar and build the AST.
 3. **Semantic analysis:** check declarations, scopes, types and statement rules.
 4. **C code generation:** translate the checked program into C.
-5. **Build and run:** compile the C code and run it (done: `toolchain/`, `runtime/`).
-6. **CLI:** `compile`, `tokens`, `ast` and `help` (done: `cli/`, `driver/`).
+5. **Build and run:** compile the C code and run it (`toolchain/`, `runtime/`).
+6. **CLI:** `compile`, `tokens`, `ast` and `help` (`cli/`, `driver/`).
 
 Any change to Rill's syntax or behaviour goes into [`language.md`](./language.md) first, then into the compiler and tests.
 
@@ -181,8 +181,8 @@ Any change to Rill's syntax or behaviour goes into [`language.md`](./language.md
 | --- | --- |
 | CLI, driver, launcher, build | Done |
 | Toolchain and runtime | Done |
-| Lexer | To do |
-| Parser and AST | To do |
-| Semantic analysis | To do |
-| C code generation | To do |
-| Tests | Written (34); they pass once the stages above are built |
+| Lexer | Done |
+| Parser and AST | Done |
+| Semantic analysis | Done |
+| C code generation | Done |
+| Tests | 50 tests, all passing (`make test`) |

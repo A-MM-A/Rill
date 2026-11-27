@@ -30,11 +30,11 @@ Every module has a header (`.h`) that is its contract. Other modules use only wh
 | `utils/` | `errors`, `memory`, `files` | Error reporting, allocation, file and path helpers | done |
 | `toolchain/` | `toolchain.c/.h` | Finds the C compiler, compiles generated C, runs the result | done |
 | `runtime/` | `rill_runtime.h` | Helpers that the **generated** C program uses (printing, input, checked arithmetic) | done |
-| `lexer/` | `token.h`, `lexer.h`, `lexer.c`, `token.c` | Source text → tokens | **to build** |
-| `ast/` | `ast.h`, `ast.c`, `ast_print.c` | Tree node types, constructors, printing | **to build** (with parser) |
-| `parser/` | `parser.h`, `parser.c` | Tokens → AST (recursive descent) | **to build** |
-| `semantic/` | `semantic.h`, `semantic.c`, `scope.c/.h` | Scopes, types, initialisation, loop rules | **to build** |
-| `codegen/` | `codegen.h`, `codegen.c` | Checked AST → C source | **to build** |
+| `lexer/` | `token.h`, `lexer.h`, `lexer.c`, `token.c` | Source text → tokens | done |
+| `ast/` | `ast.h`, `ast.c`, `ast_print.c` | Tree node types, constructors, printing | done |
+| `parser/` | `parser.h`, `parser.c` | Tokens → AST (recursive descent) | done |
+| `semantic/` | `semantic.h`, `semantic.c`, `scope.c/.h` | Scopes, types, initialisation, loop rules | done |
+| `codegen/` | `codegen.h`, `codegen.c` | Checked AST → C source | done |
 
 ## Conventions
 
