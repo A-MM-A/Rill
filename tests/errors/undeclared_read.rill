@@ -1,0 +1,2 @@
+show ("name?"):
+read name:

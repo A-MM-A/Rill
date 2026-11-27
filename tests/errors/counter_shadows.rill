@@ -1,0 +1,4 @@
+make number i = 0:
+repeat (3 as i) {
+    show (i):
+}:

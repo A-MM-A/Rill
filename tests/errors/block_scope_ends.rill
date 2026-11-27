@@ -1,0 +1,4 @@
+when (true) {
+    make number inner = 1:
+}:
+show (inner):

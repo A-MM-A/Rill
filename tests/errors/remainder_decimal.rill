@@ -1,0 +1,2 @@
+make decimal d = 7.5:
+show (d % 2):

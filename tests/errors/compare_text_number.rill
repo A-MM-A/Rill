@@ -1,0 +1,2 @@
+make text a = "5":
+show (a == 5):

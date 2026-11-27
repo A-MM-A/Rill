@@ -1,0 +1,9 @@
+show (missing):
+make number n = 2.5:
+break:
+make number u:
+show (u + 1):
+when (3) {
+    show ("x"):
+}:
+show (true + 1):

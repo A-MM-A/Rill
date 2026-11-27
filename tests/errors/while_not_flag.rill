@@ -1,0 +1,4 @@
+make number n = 3:
+repeat (when n) {
+    set n = n - 1:
+}:
