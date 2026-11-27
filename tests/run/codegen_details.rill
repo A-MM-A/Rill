@@ -1,0 +1,31 @@
+// Things the C code generator must get right.
+
+// Escapes, and "??(" which C would otherwise read as a trigraph.
+show ("tab\there \"q\" back\\slash ??( ??) 1\n2"):
+
+// A variable that is never read must still compile.
+make number unused = 5:
+
+// Unary minus twice, and minus on a parenthesised sum.
+show (- -3):
+show (-(2 + 3) * 2):
+
+// Text comparison inside logic.
+show (not (1 < 2) or "a" != "b"):
+
+// Nested fixed-count loops each keep their own count; the inner count uses the outer counter.
+repeat (2 as i) {
+    repeat (i as j) {
+        show ("" + i + "," + j):
+    }:
+}:
+
+// skip in a fixed-count loop still moves the counter on.
+repeat (3 as n) {
+    when (n == 1) {
+        skip:
+    }:
+    show (n):
+}:
+
+show (7 % 2 + 7 / 2):
