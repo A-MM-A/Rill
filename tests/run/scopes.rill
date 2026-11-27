@@ -1,0 +1,26 @@
+// Sibling blocks may reuse a name; a variable set in every branch has a value.
+make flag yes = true:
+
+when (yes) {
+    make number x = 1:
+    show (x):
+}:
+
+when (yes) {
+    make number x = 2:
+    show (x):
+}:
+
+make number total:
+when (yes) {
+    set total = 5:
+}
+otherwise {
+    set total = 6:
+}:
+show (total):
+
+/* Comments may appear
+   between statements. */
+make number x = 3: // x is free again here
+show (x):

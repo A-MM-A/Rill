@@ -1,0 +1,31 @@
+make number marks = 75:
+
+when (marks >= 80) {
+    show ("Grade A"):
+}
+otherwise when (marks >= 60) {
+    show ("Grade B"):
+}
+otherwise when (marks >= 40) {
+    show ("Grade C"):
+}
+otherwise {
+    show ("Fail"):
+}:
+
+make number age = 16:
+
+when (age >= 18) {
+    show ("Adult"):
+}
+otherwise {
+    show ("Minor"):
+}:
+
+when (age == 16) {
+    show ("Sixteen"):
+}:
+
+when (age > 100) {
+    show ("never printed"):
+}:

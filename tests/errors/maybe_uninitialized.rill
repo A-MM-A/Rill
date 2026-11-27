@@ -1,0 +1,6 @@
+make number x:
+make flag yes = true:
+when (yes) {
+    set x = 1:
+}:
+show (x):

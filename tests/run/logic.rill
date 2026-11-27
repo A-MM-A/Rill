@@ -1,0 +1,16 @@
+make number age = 30:
+show (age >= 18 and age < 65):
+show (age < 18 or age > 65):
+show (not (age == 30)):
+show (not age == 30):
+show (true or false and false):
+make flag ok = not false:
+show (ok):
+
+when (age > 20 and age < 40) {
+    show ("thirties"):
+}:
+
+// `and` skips its right side, so there is no division by zero here.
+make number zero = 0:
+show (zero != 0 and 10 / zero > 1):

@@ -1,0 +1,4 @@
+make number x = 1:
+when (true) {
+    make number x = 2:
+}:

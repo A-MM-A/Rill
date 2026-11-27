@@ -1,0 +1,62 @@
+/*
+This is an example of a Rill program.
+It demonstrates the basic syntax and structure of the language.
+*/
+
+// Variable declarations
+make number age:
+make text name:
+make decimal temperature:
+make flag isActive:
+
+// Assign values
+set age = 20:
+set name = "Hello world!":
+set temperature = 28.35:
+set isActive = true:
+
+// Declare and initialize
+make number age2 = 34:
+make text name2 = "Hello Dev!":
+make decimal temperature2 = 26.35:
+make flag isActive2 = false:
+
+// Output
+show ("Hi there!"):
+show (name):
+show ("Hey " + name + "! The temperature is: " + temperature2):
+
+// Input
+make text hobby:
+show ("What is your hobby?"):
+read hobby:
+show ("Your hobby is: " + hobby):
+
+// Conditional statements
+make number marks = 75:
+
+when (marks >= 80) {
+    show ("Grade A"):
+}
+otherwise when (marks >= 60) {
+    show ("Grade B"):
+}
+otherwise when (marks >= 40) {
+    show ("Grade C"):
+}
+otherwise {
+    show ("Fail"):
+}:
+
+// Condition-based loop
+make number count = 0:
+
+repeat (when count < 5) {
+    show ("Count is: " + count):
+    set count = count + 1:
+}:
+
+// Fixed-count loop
+repeat (5 as turns) {
+    show ("Turn number: " + turns):
+}:

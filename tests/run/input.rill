@@ -1,0 +1,13 @@
+make text name:
+make number age:
+make decimal height:
+make flag student:
+
+read name:
+read age:
+read height:
+read student:
+
+show (name + " is " + age):
+show ("Height: " + height):
+show ("Student: " + student):

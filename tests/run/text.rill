@@ -1,0 +1,11 @@
+make text name = "Ada":
+show ("Hello " + name):
+show ("Age: " + 20):
+show ("Pi is about " + 3.14):
+show ("Ready: " + true):
+show (1 + 2 + " apples"):
+show ("She said \"hi\""):
+show ("a\\b"):
+make flag same = name == "Ada":
+show (same):
+show (name != "Bob"):

@@ -1,0 +1,2 @@
+// hello.rill - the smallest Rill program.
+show ("Hello, Rill!"):

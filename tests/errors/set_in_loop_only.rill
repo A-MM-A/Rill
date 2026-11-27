@@ -1,0 +1,5 @@
+make number x:
+repeat (3 as i) {
+    set x = i:
+}:
+show (x):

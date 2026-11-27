@@ -1,0 +1,13 @@
+make number a = 10:
+make number b = 3:
+show (a + b):
+show (a - b):
+show (a * b):
+show (a % b):
+show (a / b):
+show ((2 + 3) * 4):
+show (2 + 3 * 4):
+show (-a + 2):
+show (7.5 / 2.5):
+show (0.1 + 0.2):
+show (a + 0.5):

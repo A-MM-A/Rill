@@ -1,0 +1,4 @@
+make number n = -2:
+repeat (n as i) {
+    show (i):
+}:

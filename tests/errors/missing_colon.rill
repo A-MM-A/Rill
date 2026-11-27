@@ -1,0 +1,2 @@
+make number age = 20
+show (age):

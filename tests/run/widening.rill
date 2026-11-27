@@ -1,0 +1,8 @@
+// A number value may be stored in a decimal variable.
+make decimal price = 10:
+show (price):
+set price = price + 2:
+show (price):
+make number n = 3:
+set price = n:
+show (price):

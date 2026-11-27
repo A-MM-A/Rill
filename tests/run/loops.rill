@@ -1,0 +1,36 @@
+make number count = 0:
+
+repeat (when count < 3) {
+    show ("Count is: " + count):
+    set count = count + 1:
+}:
+
+repeat (3 as turns) {
+    show ("Turn number: " + turns):
+}:
+
+repeat (0 as never) {
+    show ("never printed"):
+}:
+
+set count = 0:
+repeat (when count < 10) {
+    set count = count + 1:
+
+    when (count == 3) {
+        skip:
+    }:
+
+    when (count == 7) {
+        break:
+    }:
+
+    show (count):
+}:
+
+repeat (5 as i) {
+    when (i == 2) {
+        skip:
+    }:
+    show ("i = " + i):
+}:
