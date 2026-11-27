@@ -68,6 +68,7 @@ A header line, then one line per token, including the final `EOF`:
 ```c
 fprintf(out, "%-9s %-17s %s\n", "POSITION", "KIND", "LEXEME");
 fprintf(out, "%-9s %-17s %s\n", position, token_kind_name(kind), lexeme);  /* position = "line:col" */
+fprintf(out, "%-9s %s\n", position, "EOF");                                 /* EOF: no lexeme column */
 ```
 
 ```text

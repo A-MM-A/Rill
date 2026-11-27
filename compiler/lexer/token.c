@@ -82,6 +82,11 @@ void tokens_print(const TokenList *list, FILE *out)
         const Token *token = &list->items[i];
         char position[32];
         snprintf(position, sizeof position, "%d:%d", token->loc.line, token->loc.column);
-        fprintf(out, "%-9s %-17s %s\n", position, token_kind_name(token->kind), token->lexeme);
+        if (token->kind == TOK_EOF) {
+            /* EOF has no lexeme: print without the padding so the line has no trailing spaces. */
+            fprintf(out, "%-9s %s\n", position, token_kind_name(token->kind));
+        } else {
+            fprintf(out, "%-9s %-17s %s\n", position, token_kind_name(token->kind), token->lexeme);
+        }
     }
 }
