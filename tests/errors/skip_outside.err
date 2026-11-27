@@ -1,0 +1,3 @@
+skip_outside.rill:2:
+semantic error
+skip can only be used inside a loop

@@ -1,0 +1,9 @@
+make number x:
+make number m = 5:
+when (m > 3) {
+    set x = 1:
+}
+otherwise when (m > 1) {
+    set x = 2:
+}:
+show (x):

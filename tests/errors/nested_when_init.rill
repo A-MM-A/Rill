@@ -1,0 +1,12 @@
+make flag a = true:
+make flag b = false:
+make number x:
+when (a) {
+    when (b) {
+        set x = 1:
+    }:
+}
+otherwise {
+    set x = 2:
+}:
+show (x):
