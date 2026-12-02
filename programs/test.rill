@@ -1,0 +1,5 @@
+
+make number age = 30:
+set age = 34:
+
+show("Your age is: " + age):
