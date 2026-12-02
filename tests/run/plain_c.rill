@@ -1,0 +1,38 @@
+// The generated C is plain C; these are the cases where that needs care.
+
+// Rill names that C cannot use as they are.
+make number int = 1:
+make number printf = 2:
+make text main = "m":
+make number _hidden = 3:
+make number EDOM = 4:
+make number rill_count_1 = 5:
+show (int + printf + _hidden + EDOM + rill_count_1):
+show (main):
+
+// A % in shown text must not be read by printf as a format.
+show ("100% done, %d %s"):
+
+// Arithmetic on literals only must use 64-bit numbers, not C's int.
+show (2000000000 * 3):
+make number big = 2000000000 * 3 + 1:
+show (big):
+show ("big: " + 2000000000 * 2):
+
+// Literals in show are printed the Rill way.
+show ("n=" + 5 + " d=" + 10.0 + " d=" + 2.5 + " f=" + true):
+show (-5):
+show (1.0 / 3):
+
+// Text joined outside show, then shown.
+make number age = 20:
+make text line = "Age " + age + ", ok " + (age > 18) + ", d " + 0.5:
+show (line):
+show (line == "x" or line != "y"):
+
+// A repeat count from a variable is worked out once, even if the body changes it.
+make number times = 3:
+repeat (times as i) {
+    set times = 10:
+    show (i):
+}:

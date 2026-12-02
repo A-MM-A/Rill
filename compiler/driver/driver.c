@@ -122,15 +122,22 @@ int driver_compile(const char *path)
     char c_path[PATH_BUFFER];
     char exe_path[PATH_BUFFER];
     char runtime_dir[PATH_BUFFER];
+    char runtime_source[PATH_BUFFER];
+    char runtime_copy[PATH_BUFFER];
     char *stem = path_stem(path);
 
     build_directory(build_dir, sizeof build_dir);
     bool paths_ok = make_path(c_path, sizeof c_path, build_dir, stem, ".c") &&
                     make_path(exe_path, sizeof exe_path, build_dir, stem, toolchain_exe_suffix()) &&
-                    make_path(runtime_dir, sizeof runtime_dir, rill_home(), "compiler/runtime", "");
+                    make_path(runtime_dir, sizeof runtime_dir, rill_home(), "compiler/runtime", "") &&
+                    make_path(runtime_source, sizeof runtime_source, runtime_dir, "rill_runtime", ".h") &&
+                    make_path(runtime_copy, sizeof runtime_copy, build_dir, "rill_runtime", ".h");
     free(stem);
 
-    bool generated = paths_ok && dir_ensure(build_dir) && write_c_file(program, c_path);
+    /* The runtime header goes next to the generated C file, so that file can be
+     * compiled on its own (e.g. `cc hello.c`) and behaves like the Rill program. */
+    bool generated = paths_ok && dir_ensure(build_dir) && write_c_file(program, c_path) &&
+                     file_copy(runtime_source, runtime_copy);
     program_free(program);
     if (!generated) return RILL_EXIT_ERROR;
 

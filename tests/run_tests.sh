@@ -41,6 +41,19 @@ $(printf '%s\n' "$expected" > "$RILL_BUILD_DIR/expected.txt"; printf '%s\n' "$ac
     else
         pass
     fi
+
+    # The generated C file must also work on its own: compiling it with a plain
+    # C compiler (no extra flags) must give the same output as the Rill program.
+    c_file="$RILL_BUILD_DIR/$(basename "$name").c"
+    standalone="$RILL_BUILD_DIR/standalone"
+    if ! ${CC:-cc} -std=c11 -w -o "$standalone" "$c_file" 2> "$ERRORS"; then
+        fail "$c_file (on its own)" "did not compile:
+$(cat "$ERRORS")"
+    elif [ "$("$standalone" < "$(input_for "$name")")" != "$expected" ]; then
+        fail "$c_file (on its own)" "output differs from the Rill program"
+    else
+        pass
+    fi
 done
 
 for source in tests/errors/*.rill; do

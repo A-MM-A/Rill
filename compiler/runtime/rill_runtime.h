@@ -4,9 +4,12 @@
 /*
  * Rill runtime: helpers used by the C code the Rill compiler generates.
  *
- * Every generated program does  #include "rill_runtime.h"  and the toolchain
- * passes -I compiler/runtime. Everything here is `static`, so there is no
- * separate library to build or link.
+ * Every generated program does  #include "rill_runtime.h". The compiler
+ * copies this file next to each generated .c file, so `cc program.c` works.
+ * Everything here is `static inline`: `static` means there is no separate
+ * library to build or link, and `inline` stops C compilers from warning about
+ * the helpers a program does not use. Generated code uses these helpers only where plain C would behave
+ * differently from Rill; everything else is ordinary C (printf, strcmp, ...).
  *
  * This file defines what Rill programs print (value formatting) and how they
  * fail (runtime errors). Keep it in sync with language.md sections 7 and 11.4.
@@ -18,22 +21,19 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef long long   rill_number;
-typedef double      rill_decimal;
-typedef const char *rill_text;
-typedef bool        rill_flag;
+/* Rill types in C: number = long long, decimal = double, text = char *, flag = bool. */
 
 /* ---------- Errors and memory ---------- */
 
 /* Print "runtime error (line N): message" and stop the program with exit status 1. */
-static void rill_runtime_error(int line, const char *message)
+static inline void rill_runtime_error(int line, const char *message)
 {
     fflush(stdout);
     fprintf(stderr, "runtime error (line %d): %s\n", line, message);
     exit(1);
 }
 
-static void *rill_alloc(size_t size)
+static inline void *rill_alloc(size_t size)
 {
     void *pointer = malloc(size ? size : 1);
     if (!pointer) {
@@ -44,7 +44,7 @@ static void *rill_alloc(size_t size)
 }
 
 /* Text values are never freed: Rill programs are short-lived. */
-static char *rill_copy_text(const char *text)
+static inline char *rill_copy_text(const char *text)
 {
     char *copy = rill_alloc(strlen(text) + 1);
     strcpy(copy, text);
@@ -53,7 +53,7 @@ static char *rill_copy_text(const char *text)
 
 /* ---------- Converting values to text (show and text concatenation) ---------- */
 
-static rill_text rill_number_to_text(rill_number value)
+static inline char *rill_number_to_text(long long value)
 {
     char buffer[32];
     snprintf(buffer, sizeof buffer, "%lld", value);
@@ -61,7 +61,7 @@ static rill_text rill_number_to_text(rill_number value)
 }
 
 /* Up to 15 significant digits; whole values keep a ".0" (10.0 prints as "10.0"). */
-static rill_text rill_decimal_to_text(rill_decimal value)
+static inline char *rill_decimal_to_text(double value)
 {
     char buffer[64];
     snprintf(buffer, sizeof buffer, "%.15g", value);
@@ -69,12 +69,7 @@ static rill_text rill_decimal_to_text(rill_decimal value)
     return rill_copy_text(buffer);
 }
 
-static rill_text rill_flag_to_text(rill_flag value)
-{
-    return value ? "true" : "false";
-}
-
-static rill_text rill_concat(rill_text left, rill_text right)
+static inline char *rill_concat(char *left, char *right)
 {
     size_t left_length = strlen(left);
     size_t right_length = strlen(right);
@@ -84,20 +79,15 @@ static rill_text rill_concat(rill_text left, rill_text right)
     return result;
 }
 
-static rill_flag rill_text_equal(rill_text left, rill_text right)
-{
-    return strcmp(left, right) == 0;
-}
-
 /* ---------- Checked arithmetic ---------- */
 
-static rill_decimal rill_divide(rill_decimal left, rill_decimal right, int line)
+static inline double rill_divide(double left, double right, int line)
 {
     if (right == 0.0) rill_runtime_error(line, "division by zero");
     return left / right;
 }
 
-static rill_number rill_remainder(rill_number left, rill_number right, int line)
+static inline long long rill_remainder(long long left, long long right, int line)
 {
     if (right == 0) rill_runtime_error(line, "remainder by zero");
     if (right == -1) return 0;  /* avoids overflow for the smallest number */
@@ -105,24 +95,15 @@ static rill_number rill_remainder(rill_number left, rill_number right, int line)
 }
 
 /* Validates the count of `repeat (count as counter)`. */
-static rill_number rill_repeat_count(rill_number count, int line)
+static inline long long rill_repeat_count(long long count, int line)
 {
     if (count < 0) rill_runtime_error(line, "repeat count cannot be negative");
     return count;
 }
 
-/* ---------- Output ---------- */
-
-/* `show`: the generated code converts the value to text first. */
-static void rill_show(rill_text value)
-{
-    fputs(value, stdout);
-    fputc('\n', stdout);
-}
-
 /* ---------- Input ---------- */
 
-static void rill_invalid_input(int line, const char *input, const char *expected)
+static inline void rill_invalid_input(int line, const char *input, const char *expected)
 {
     char message[200];
     snprintf(message, sizeof message, "invalid input \"%.60s\": expected %s", input, expected);
@@ -130,7 +111,7 @@ static void rill_invalid_input(int line, const char *input, const char *expected
 }
 
 /* One whole line of input, without the line ending. */
-static char *rill_read_line(int line)
+static inline char *rill_read_line(int line)
 {
     fflush(stdout);
     size_t capacity = 64;
@@ -153,7 +134,7 @@ static char *rill_read_line(int line)
 }
 
 /* Remove spaces and tabs around a value typed for number, decimal or flag. */
-static char *rill_trim(char *text)
+static inline char *rill_trim(char *text)
 {
     while (*text == ' ' || *text == '\t') text++;
     size_t length = strlen(text);
@@ -162,12 +143,12 @@ static char *rill_trim(char *text)
     return text;
 }
 
-static rill_text rill_read_text(int line)
+static inline char *rill_read_text(int line)
 {
     return rill_read_line(line);
 }
 
-static rill_number rill_read_number(int line)
+static inline long long rill_read_number(int line)
 {
     char *input = rill_trim(rill_read_line(line));
     const char *p = input;
@@ -175,12 +156,12 @@ static rill_number rill_read_number(int line)
     if (*p == '\0' || strspn(p, "0123456789") != strlen(p)) rill_invalid_input(line, input, "a whole number");
 
     errno = 0;
-    rill_number value = strtoll(input, NULL, 10);
+    long long value = strtoll(input, NULL, 10);
     if (errno == ERANGE) rill_invalid_input(line, input, "a whole number that is not so large");
     return value;
 }
 
-static rill_decimal rill_read_decimal(int line)
+static inline double rill_read_decimal(int line)
 {
     char *input = rill_trim(rill_read_line(line));
     const char *p = input;
@@ -195,7 +176,7 @@ static rill_decimal rill_read_decimal(int line)
     return strtod(input, NULL);
 }
 
-static rill_flag rill_read_flag(int line)
+static inline bool rill_read_flag(int line)
 {
     char *input = rill_trim(rill_read_line(line));
     if (strcmp(input, "true") == 0) return true;

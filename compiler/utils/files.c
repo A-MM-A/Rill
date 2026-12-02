@@ -73,3 +73,22 @@ bool dir_ensure(const char *path)
     error_general("cannot create directory '%s': %s", path, strerror(errno));
     return false;
 }
+
+bool file_copy(const char *from, const char *to)
+{
+    char *contents = file_read_all(from);
+    if (!contents) return false;
+
+    FILE *out = fopen(to, "wb");
+    if (!out) {
+        error_general("cannot write '%s': %s", to, strerror(errno));
+        free(contents);
+        return false;
+    }
+    size_t length = strlen(contents);
+    bool ok = fwrite(contents, 1, length, out) == length;
+    if (fclose(out) != 0) ok = false;
+    if (!ok) error_general("cannot write '%s'", to);
+    free(contents);
+    return ok;
+}

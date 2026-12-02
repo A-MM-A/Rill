@@ -1,0 +1,9 @@
+{
+  // Agent worktrees are full copies of the repo; watching them wastes inotify watches.
+  "files.watcherExclude": {
+    "**/.claude/**": true,
+    "**/bin/**": true
+  },
+  // Keep the worktrees from showing up as extra repos in Source Control.
+  "git.repositoryScanIgnoredFolders": [".claude", "node_modules"]
+}

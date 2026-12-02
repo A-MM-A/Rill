@@ -15,4 +15,7 @@ bool path_has_extension(const char *path, const char *extension);
 /* Create a directory if it does not exist yet. Reports an error and returns false on failure. */
 bool dir_ensure(const char *path);
 
+/* Copy a text file. Reports an error and returns false on failure. */
+bool file_copy(const char *from, const char *to);
+
 #endif
