@@ -1,5 +1,14 @@
 
-make number age = 30:
-set age = 34:
+// make number time = 2100:
+// show("Time is " + time):
 
-show("Your age is: " + age):
+
+make number a = 10:
+make text b = 5:
+make number c = 8:
+make number answer:
+
+set answer = a + b * c:
+// make number make = 10:
+
+show("Answer: " + answer):

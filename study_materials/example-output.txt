@@ -1,0 +1,53 @@
+1. ------- lexer --------
+
+POSITION  KIND              LEXEME
+1:1       MAKE              make
+1:6       FLAG              flag
+1:11      IDENTIFIER        state
+1:17      ASSIGN            =
+1:19      FALSE             false
+1:24      COLON             :
+1:25      EOF
+
+2. ------ parser ------
+
+run the AST command
+    Program
+        Make flag state
+            Flag false
+
+Compiled successfully with no errors
+Exit code = 0
+        --OR--
+Show Syntax errors if any
+
+3. ----- Semantic analyser ------
+
+run the AST command
+    Program
+        Make flag state
+            Flag false
+
+Compiled successfully with no errors
+Exit code = 0
+        --OR--
+Show Semantic errors if any
+Errors:
+    1. Type mismatch
+    2. Undeclared variable
+    3. Reserved identifier misused
+    4. Accessing out of scope variable
+    5. Actual and formal parameter mismatch
+    6. Multiple declaration of variables
+
+4. --- Intermediate Code Generation ---
+
+
+
+5. --- Code Optimisation ---
+
+
+
+6. --- Target Code ---
+
+The code has been converted to C. In Programs/Build/{file}.c
