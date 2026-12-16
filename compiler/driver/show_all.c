@@ -4,7 +4,7 @@
  *
  *   1. Lexical analysis          the tokens
  *   2. Syntax analysis           the AST
- *   3. Semantic analysis         the symbol table
+ *   3. Semantic analysis         the type-checked tree and the symbol table
  *   4. Intermediate code         three-address code and quadruples
  *   5. Code optimisation         the optimised three-address code
  *   6. Target code               the generated C, then build and run it
@@ -302,6 +302,9 @@ int driver_show_stages(const char *path, unsigned stages)
         return stop_at_stage(3, "semantic");
     }
     if (wanted(stages, 3)) {
+        printf("Type-checked syntax tree:\n");
+        ast_print_typed(program, stdout);
+        printf("\n");
         print_symbol_table(program);
         print_result("no semantic errors");
     }

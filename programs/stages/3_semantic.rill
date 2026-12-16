@@ -4,6 +4,10 @@
 //   ./rill compile programs/stages/3_semantic.rill --show-3
 //
 // The program is grammatically correct; now its MEANING is checked.
+// What to point out in the type-checked syntax tree:
+//   - it is the tree from stage 2, now with a type on every expression
+//   - "score + bonus" is a Number, but joining it to text gives Text
+//   - "score > 50" is a Flag, so it can be a condition
 // What to point out in the symbol table:
 //   - every variable with its type and where it was declared
 //   - "bonus" is in a block: it only exists inside the when { }

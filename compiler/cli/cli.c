@@ -34,8 +34,8 @@ static void print_usage(FILE *out)
     fprintf(out, "\nOptions for compile:\n");
     fprintf(out, "  %-16s %s\n", "--show-all", "Print what every compiler stage produces, then run the program");
     fprintf(out, "  %-16s %s\n", "--show-N", "Print only stage N, or several: --show-2,4 or --show-24");
-    fprintf(out, "  %-16s %s\n", "", "1 tokens, 2 AST, 3 symbol table, 4 intermediate code,");
-    fprintf(out, "  %-16s %s\n", "", "5 optimised code, 6 C code");
+    fprintf(out, "  %-16s %s\n", "", "1 tokens, 2 AST, 3 type-checked AST and symbol table,");
+    fprintf(out, "  %-16s %s\n", "", "4 intermediate code, 5 optimised code, 6 C code");
     fprintf(out, "\nExamples:\n  ./rill compile programs/hello.rill\n");
     fprintf(out, "  ./rill compile programs/hello.rill --show-all\n");
     fprintf(out, "  ./rill compile programs/hello.rill --show-4,5\n");

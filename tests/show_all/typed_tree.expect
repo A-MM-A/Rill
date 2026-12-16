@@ -1,0 +1,13 @@
+Type-checked syntax tree:
+    Binary +                   :Decimal
+      Variable count           :Number
+      Binary *                 :Decimal
+        Variable rate          :Decimal
+        Number 60              :Number
+    Unary not                  :Flag
+      Binary <                 :Flag
+      Binary and               :Flag
+            Text "Total: "     :Text
+    Text "This text is longer than the column where types line up"   :Text
+Symbol table:
+Result: no semantic errors

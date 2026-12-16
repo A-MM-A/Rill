@@ -1,0 +1,9 @@
+// The type-checked syntax tree of stage 3: every expression has its type.
+make number count = 10:
+make decimal rate = 2.5:
+make decimal total = count + rate * 60:
+make flag big = not (total < 100):
+when (big and true) {
+    show ("Total: " + -total):
+}:
+show ("This text is longer than the column where types line up"):

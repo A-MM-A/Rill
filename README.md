@@ -108,7 +108,7 @@ Runs the same stages as `compile`, but prints the result of each one in numbered
 
 1. **Lexical analysis**: the tokens.
 2. **Syntax analysis**: the AST.
-3. **Semantic analysis**: the symbol table.
+3. **Semantic analysis**: the type-checked syntax tree (the AST with the type of every expression), then the symbol table.
 4. **Intermediate code generation**: three-address code and quadruples.
 5. **Code optimisation**: each change the optimiser made (before, after, and why), then the optimised three-address code.
 6. **Target code**: the generated C code, which is then compiled.
@@ -118,7 +118,7 @@ Then it runs the program and shows its exit code. If a stage finds errors, they 
 To see only some stages, give their numbers instead of `all`:
 
 ```bash
-./rill compile programs/demo.rill --show-3        # only the symbol table
+./rill compile programs/demo.rill --show-3        # only the type-checked tree and the symbol table
 ./rill compile programs/demo.rill --show-4,5      # intermediate code, before and after optimisation
 ./rill compile programs/demo.rill --show-146      # the same as --show-1,4,6
 ```

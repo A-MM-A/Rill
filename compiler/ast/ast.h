@@ -144,4 +144,10 @@ void program_free(Program *program);
 /* Print the tree for `rill ast` (format in compiler/instructions.md). */
 void ast_print(const Program *program, FILE *out);
 
+/*
+ * The same tree with the type of every expression beside it, for `--show-3`.
+ * Call it only after semantic_check succeeded: that is what fills in the types.
+ */
+void ast_print_typed(const Program *program, FILE *out);
+
 #endif

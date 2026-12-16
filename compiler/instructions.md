@@ -15,7 +15,7 @@ This file describes how the compiler in `compiler/` is built: the stages, the co
 | `rill tokens f.rill` | lexer, then print tokens |
 | `rill ast f.rill` | lexer, parser, then print AST |
 | `rill compile f.rill` | lexer, parser, semantic, codegen, C compiler, run |
-| `rill compile f.rill --show-all` | every stage, printing what each produces: tokens, AST, symbol table, three-address code, optimised three-address code, C code; then run |
+| `rill compile f.rill --show-all` | every stage, printing what each produces: tokens, AST, type-checked AST and symbol table, three-address code, optimised three-address code, C code; then run |
 | `rill compile f.rill --show-2,4` | every stage, printing only the chosen ones (here 2 and 4); then run |
 
 The driver (`driver/driver.c`, and `driver/show_all.c` for `--show-all`) is the only place that knows this order. A stage never calls another stage.
@@ -247,12 +247,32 @@ If code generation needs a new runtime helper, add it to `runtime/rill_runtime.h
 
 1. **Lexical analysis**: the `rill tokens` table and the token count.
 2. **Syntax analysis**: the `rill ast` tree.
-3. **Semantic analysis**: a symbol table (name, type, variable or loop counter, scope, position).
+3. **Semantic analysis**: the type-checked syntax tree (below), then a symbol table (name, type, variable or loop counter, scope, position).
 4. **Intermediate code generation**: three-address code (`ir/ir.c`), then the same instructions as quadruples.
 5. **Code optimisation**: every change `ir_optimize` (`ir/optimize.c`) made, step by step (the instruction before, after, and why the change is allowed), then the optimised three-address code and a count of each technique. If stage 4 is not shown, the code before optimisation is printed first.
 6. **Target code**: the generated C file, then the C compiler builds it.
 
 If a stage reports errors, they appear in that stage's section and the later stages are skipped.
+
+The type-checked syntax tree (`ast_print_typed`) is the `rill ast` tree with `:Type` after every expression, read from `Expr.type`:
+
+```text
+Program
+  Make number count
+    Number 10           :Number
+  Make decimal rate
+    Decimal 2.5         :Decimal
+  Make decimal total
+    Binary +            :Decimal
+      Variable count    :Number
+      Binary *          :Decimal
+        Variable rate   :Decimal
+        Number 60       :Number
+```
+
+- Statements, `Body`, `Branch` and `Otherwise` have no type, so nothing is added to them.
+- Each expression shows its own type. A number used with a decimal is still `:Number`; its parent shows the `:Decimal` result.
+- The types line up three spaces after the longest expression line. Lines over 48 characters don't count, so one long text cannot push the column off the screen; their type simply follows after three spaces.
 
 To print only some sections, name them: `--show-3`, `--show-1,4,6` or `--show-146` (digits 1 to 6, each at most once), or repeat the option (`--show-1 --show-4`). Every stage still runs, because each needs the one before it; only the chosen ones are printed. The program's output and exit code are always printed. If a hidden stage fails, its errors are still shown, and the message names the stage: `Compilation failed at stage 3 (SEMANTIC ANALYSIS)`. The CLI turns the options into a set of stages (`DRIVER_STAGE(n)` in `driver/driver.h`) and calls `driver_show_stages`.
 
