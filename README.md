@@ -24,10 +24,26 @@ There is nothing to install. The first time you run `./rill`, it builds the comp
 ### Requirements
 
 - A **C compiler**: `cc`, `gcc` or `clang`. Rill turns your program into C, so a C compiler is needed to build and run it. Most Linux and macOS systems already have one. If not, install `gcc` (Linux), or run `xcode-select --install` (macOS).
-- A **POSIX shell** (`sh`), which every Linux and macOS system has. On Windows, use WSL or Git Bash.
+- A **POSIX shell** (`sh`), which every Linux and macOS system has. Windows does not need one: see [Windows](#windows).
 - `make` is optional. `./rill` uses it if it is there.
 
 To use a specific C compiler, set `CC`, for example `CC=clang ./rill compile programs/hello.rill`.
+
+### Windows
+
+In PowerShell or Command Prompt, use `rill.cmd`, which does the same job as `./rill`:
+
+```powershell
+.\rill.cmd compile programs\demo.rill
+```
+
+It needs a C compiler. If you don't have one, install gcc, then close and reopen the terminal (and VS Code):
+
+```powershell
+winget install BrechtSanders.WinLibs.POSIX.UCRT
+```
+
+In WSL, use `./rill` as on Linux.
 
 ### Typing `rill` instead of `./rill`
 
@@ -154,6 +170,7 @@ Exit status: `0` on success, `1` if the program has errors (or fails while runni
 ```text
 Rill/
 ├── rill                  launcher: builds the compiler when needed, then runs it
+├── rill.cmd              the same launcher for Windows
 ├── Makefile              how to build the compiler (bin/rillc) and run tests
 ├── README.md             this file
 ├── language.md           the Rill language specification

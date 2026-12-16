@@ -1,0 +1,5 @@
+# Git for Windows can turn line endings into CRLF when it checks files out.
+# The shell scripts (rill, tests/run_tests.sh) do not run that way, so keep LF
+# everywhere, except in Windows batch files, which need CRLF.
+* text=auto eol=lf
+*.cmd text eol=crlf

@@ -10,9 +10,13 @@
 
 #ifdef _WIN32
 #define NULL_DEVICE "NUL"
+/* cmd.exe removes the outer pair of quotes, so the path needs a second pair:
+ * without quotes it cannot run a path that contains '/' or a space. */
+#define RUN_FORMAT "\"\"%s\"\""
 #else
 #include <sys/wait.h>
 #define NULL_DEVICE "/dev/null"
+#define RUN_FORMAT "\"%s\""
 #endif
 
 static bool compiler_works(const char *cc)
@@ -65,9 +69,9 @@ bool toolchain_compile(const char *c_path, const char *exe_path, const char *run
 
 int toolchain_run(const char *exe_path)
 {
-    size_t size = strlen(exe_path) + 3;
+    size_t size = strlen(exe_path) + sizeof RUN_FORMAT;
     char *command = xmalloc(size);
-    snprintf(command, size, "\"%s\"", exe_path);
+    snprintf(command, size, RUN_FORMAT, exe_path);
 
     fflush(stdout);
     fflush(stderr);
