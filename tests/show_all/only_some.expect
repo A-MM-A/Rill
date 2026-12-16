@@ -1,0 +1,12 @@
+Rill compiler: stages 2, 5 for
+2. SYNTAX ANALYSIS
+Make number price
+5. CODE OPTIMISATION
+price = 100
+Expensive: 100.5
+Exit code = 0
+!1. LEXICAL ANALYSIS
+!3. SEMANTIC ANALYSIS
+!4. INTERMEDIATE CODE GENERATION
+!6. TARGET CODE (C)
+!Quadruples:

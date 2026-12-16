@@ -1,4 +1,8 @@
 {
+  // Show Rill files as Swift: for shortcuts and colors
+  "files.associations": {
+    "*.rill": "swift"
+  },
   // Agent worktrees are full copies of the repo; watching them wastes inotify watches.
   "files.watcherExclude": {
     "**/.claude/**": true,

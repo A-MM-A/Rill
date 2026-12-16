@@ -1,0 +1,3 @@
+// Folding 10 % 0 would hide the runtime error, so the optimiser must leave it.
+make number r = 10 % 0:
+show (r):

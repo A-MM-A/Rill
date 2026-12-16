@@ -1,0 +1,15 @@
+// A short program for showing every compiler stage:
+//   ./rill compile programs/demo.rill --show-all
+
+make number price = 2 * 50:
+make decimal total = price + 0.5:
+
+when (total > 100) {
+    show ("Expensive: " + total):
+} otherwise {
+    show ("Cheap: " + total):
+}:
+
+repeat (3 as day) {
+    show ("Day " + day):
+}:

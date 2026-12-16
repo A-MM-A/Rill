@@ -15,8 +15,10 @@ This file describes how the compiler in `compiler/` is built: the stages, the co
 | `rill tokens f.rill` | lexer, then print tokens |
 | `rill ast f.rill` | lexer, parser, then print AST |
 | `rill compile f.rill` | lexer, parser, semantic, codegen, C compiler, run |
+| `rill compile f.rill --show-all` | every stage, printing what each produces: tokens, AST, symbol table, three-address code, optimised three-address code, C code; then run |
+| `rill compile f.rill --show-2,4` | every stage, printing only the chosen ones (here 2 and 4); then run |
 
-The driver (`driver/driver.c`) is the only place that knows this order. A stage never calls another stage.
+The driver (`driver/driver.c`, and `driver/show_all.c` for `--show-all`) is the only place that knows this order. A stage never calls another stage.
 
 ## Modules
 
@@ -26,7 +28,7 @@ Every module has a header (`.h`) that is its contract. Other modules use only wh
 | --- | --- | --- | --- |
 | `main.c` | | Calls `cli_run` | done |
 | `cli/` | `cli.c/.h` | Reads the command line, dispatches to the driver | done |
-| `driver/` | `driver.c/.h` | Runs the stages in order; decides build paths | done |
+| `driver/` | `driver.c/.h`, `show_all.c`, `driver_internal.h` | Runs the stages in order; decides build paths; `--show-all` output | done |
 | `utils/` | `errors`, `memory`, `files` | Error reporting, allocation, file and path helpers | done |
 | `toolchain/` | `toolchain.c/.h` | Finds the C compiler, compiles generated C, runs the result | done |
 | `runtime/` | `rill_runtime.h` | Helpers that the **generated** C program uses (printing, input, checked arithmetic) | done |
@@ -35,6 +37,7 @@ Every module has a header (`.h`) that is its contract. Other modules use only wh
 | `parser/` | `parser.h`, `parser.c` | Tokens → AST (recursive descent) | done |
 | `semantic/` | `semantic.h`, `semantic.c`, `scope.c/.h` | Scopes, types, initialisation, loop rules | done |
 | `codegen/` | `codegen.h`, `codegen.c` | Checked AST → C source | done |
+| `ir/` | `ir.h`, `ir.c`, `optimize.c` | Checked AST → three-address code, and its peephole optimiser (only for `--show-all`) | done |
 
 ## Conventions
 
@@ -238,11 +241,44 @@ Parentheses are written where C's precedence needs them (`(a + b) * c`, `a - (b 
 
 If code generation needs a new runtime helper, add it to `runtime/rill_runtime.h` as a `static inline` function, and use it only where plain C cannot do the same thing.
 
+## `--show-all` and `--show-N`
+
+`rill compile f.rill --show-all` is for showing the compiler working, stage by stage. It prints six numbered sections, then the program's output and its exit code:
+
+1. **Lexical analysis**: the `rill tokens` table and the token count.
+2. **Syntax analysis**: the `rill ast` tree.
+3. **Semantic analysis**: a symbol table (name, type, variable or loop counter, scope, position).
+4. **Intermediate code generation**: three-address code (`ir/ir.c`), then the same instructions as quadruples.
+5. **Code optimisation**: every change `ir_optimize` (`ir/optimize.c`) made, step by step (the instruction before, after, and why the change is allowed), then the optimised three-address code and a count of each technique. If stage 4 is not shown, the code before optimisation is printed first.
+6. **Target code**: the generated C file, then the C compiler builds it.
+
+If a stage reports errors, they appear in that stage's section and the later stages are skipped.
+
+To print only some sections, name them: `--show-3`, `--show-1,4,6` or `--show-146` (digits 1 to 6, each at most once), or repeat the option (`--show-1 --show-4`). Every stage still runs, because each needs the one before it; only the chosen ones are printed. The program's output and exit code are always printed. If a hidden stage fails, its errors are still shown, and the message names the stage: `Compilation failed at stage 3 (SEMANTIC ANALYSIS)`. The CLI turns the options into a set of stages (`DRIVER_STAGE(n)` in `driver/driver.h`) and calls `driver_show_stages`.
+
+The three-address code is for display only. C is still generated from the checked AST, so the intermediate code cannot change what a program does.
+
+Three-address code: one operation per line, temporaries `t1, t2, ...`, labels `L1, L2, ...`:
+
+| Rill | Three-address code |
+| --- | --- |
+| `make number x = a + b * c:` | `t1 = b * c`, `t2 = a + t1`, `x = t2` |
+| a number used as a decimal | `t1 = int_to_float(price)` |
+| `show (e):` / `read x:` | `print t1` / `read x` |
+| `when (c) { } otherwise { }:` | `ifFalse c goto L2`, then-block, `goto L1`, `L2:`, otherwise-block, `L1:` |
+| `repeat (when c) { }:` | `L1:`, `ifFalse c goto L2`, block, `goto L1`, `L2:` |
+| `repeat (n as i) { }:` | `i = 1`, `L1:`, `t = i <= n`, `ifFalse t goto L3`, block, `L2:`, `i = i + 1`, `goto L1`, `L3:` |
+| `a and b` / `a or b` | `t = a`, `ifFalse t goto L` (`if t goto L` for `or`), `t = b`, `L:` |
+| `break:` / `skip:` | `goto` the loop's end / next-turn label |
+
+The optimiser repeats these passes until none changes anything: constant folding (`2 * 3` → `6`), constant propagation, algebraic simplification (`x + 0`, `x * 1` → `x`, numbers only), strength reduction (`x * 2` → `x + x`), redundant copy removal (`t1 = a + b; x = t1` → `x = a + b`), jump simplification, unused label removal, and unreachable code removal. It never folds an operation that would fail or overflow at run time (`10 % 0`, `/` by zero). Each change is recorded in an `IrChangeLog` (technique, before, after, why) for stage 5 to print.
+
 ## Tests
 
 See [`../tests/run_tests.sh`](../tests/run_tests.sh). Run all tests with `make test`.
 
 - `tests/run/NAME.rill`: must compile and run successfully. Its output must equal `NAME.out`. Optional `NAME.in` is fed to the program's input.
 - `tests/errors/NAME.rill`: must **fail** (compile error or runtime error). Every line of `NAME.err` must appear somewhere in the error output. Optional `NAME.in` as above.
+- `tests/show_all/NAME.rill`: run with `compile --show-all`, or with the options in `NAME.args` if there is one (e.g. `--show-2,5`). Every line of `NAME.expect` must appear in the output (stdout and stderr together), except lines starting with `!`, which must **not** appear. The exit status must equal the number in `NAME.status`, or 0 if there is no such file.
 
 Each new feature or bug fix comes with a test.

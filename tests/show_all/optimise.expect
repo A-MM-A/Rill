@@ -1,0 +1,18 @@
+How it was optimised, step by step:
+algebraic simplification
+before: t2 = t1 + 0
+why:    adding 0 does not change a number
+strength reduction
+after:  t3 = x + x
+why:    x * 2 is the same as x + x, and adding is cheaper for the machine than multiplying
+redundant copy removed
+unreachable code removed
+print "never"
+After optimisation:
+x = n
+y = x + x
+ifFalse t4 goto L1
+Summary of optimisations:
+yes
+12
+Exit code = 0

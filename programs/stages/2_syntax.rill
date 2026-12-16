@@ -1,0 +1,58 @@
+// ============================================================
+// Stage 2: SYNTAX ANALYSIS (the parser)
+//
+//   ./rill compile programs/stages/2_syntax.rill --show-2
+//
+// The parser checks that the tokens follow Rill's grammar, and builds
+// the ABSTRACT SYNTAX TREE (AST). What to point out in the tree:
+//   - each statement is one node under Program
+//   - "a + b * c" becomes Binary + with Binary * BELOW it:
+//     the tree shows that * happens first (precedence)
+//   - "when ... otherwise" becomes When -> Branch / Otherwise
+//   - the loop's body is a Body node inside RepeatCount
+// ============================================================
+
+// make number a = 2:
+// make number b = 3:
+// make number c = 4:
+// make number score = a + b * c:
+
+// when (score > 10) {
+//     show ("High: " + score):
+// } otherwise {
+//     show ("Low: " + score):
+// }:
+
+// repeat (3 as turn) {
+//     show ("Turn " + turn):
+// }:
+
+// ------------------------------------------------------------
+// SYNTAX ERRORS: delete the "// " in front of ONE error line,
+// run the command again, then put the "// " back.
+// The parser stops at the first error it finds.
+// ------------------------------------------------------------
+
+
+// Error 1: missing ":" at the end of a statement
+// make number total = 100
+
+
+// Error 2: missing ")" in show
+// show ("Score: " + score:
+
+
+// Error 3: a declaration with no type
+// make level = 1:
+
+
+// Error 5: a reserved word (keyword) used as a variable name
+// make number show = 5:
+
+
+// Error 7: "set" with no "="
+// set score 80:
+
+
+// Error 8: an operator with nothing on its right side
+// set score = score + :

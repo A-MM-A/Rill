@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rill · From source code to running program</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="instant">
+
+<header class="topbar">
+    <a class="brand" href="#1" data-goto="0"><span class="brand-mark">R</span>Rill</a>
+    <nav class="sections">
+        <a href="#" data-part="1"><span class="num">1</span>Lexical<span class="bar"></span></a>
+        <a href="#" data-part="2"><span class="num">2</span>Syntax<span class="bar"></span></a>
+        <a href="#" data-part="3"><span class="num">3</span>Semantic<span class="bar"></span></a>
+        <a href="#" data-part="4"><span class="num">4</span>Intermediate<span class="bar"></span></a>
+        <a href="#" data-part="5"><span class="num">5</span>Optimisation<span class="bar"></span></a>
+        <a href="#" data-part="6"><span class="num">6</span>Target code<span class="bar"></span></a>
+    </nav>
+    <div class="topbar-end">
+        <div class="counter"><b>01</b> / 18</div>
+        <button class="gear" type="button" aria-label="Scroll settings" aria-expanded="false" title="Scroll settings (S)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/></svg>
+        </button>
+    </div>
+</header>
+
+<main>
+
+<!-- ============================ PART 1 · LEXICAL ============================ -->
+
+<section class="slide hero" data-part="1" data-steps="0">
+    <div class="hero-grid">
+        <div>
+            <p class="eyebrow">Compiler Construction · Final presentation</p>
+            <h1 class="hero-title">Rill<span>.</span></h1>
+            <p class="hero-sub">Our own programming language, and the <b>six stages</b> that turn it into a running program.</p>
+        </div>
+        <div class="window">
+            <div class="window-bar"><i></i><i></i><i></i><span>journey.rill</span></div>
+<pre class="code xl" data-lang="rill">make number count = 10:
+make decimal rate = 2.5:
+<mark>make decimal total = count + rate * 60:</mark>
+show ("Total: " + total):</pre>
+            <div class="run-out"><span>$ ./rill compile journey.rill</span><b>Total: 160.0</b></div>
+        </div>
+    </div>
+    <svg class="stream" id="stream" viewBox="0 0 860 120" aria-label="The six stages, left to right"></svg>
+</section>
+
+<section class="slide" id="map" data-part="1" data-steps="3">
+    <div class="slide-head">
+        <div><p class="eyebrow">The compiler</p><h2>Open the box: six stages, one job each</h2></div>
+        <p class="lead">Each stage takes the last one's output and hands on something closer to the machine.</p>
+    </div>
+    <div class="body map">
+        <div class="blackbox" data-until="1">
+            <div class="io"><small>source program</small><b>.rill</b></div><div class="wire"></div>
+            <div class="box">Compiler</div><div class="wire"></div>
+            <div class="io"><small>target program</small><b>executable</b></div>
+        </div>
+        <div class="pipeline" data-at="1">
+            <div class="half analysis" data-at="1"><span>Analysis · front end</span><em>understand the program</em></div>
+            <div class="half synthesis" data-at="2"><span>Synthesis · back end</span><em>build the result</em></div>
+            <div class="stage" data-at="1" style="--d:.15s"><i>1</i><b>Lexical</b><p>What are the words?</p><u>tokens</u></div>
+            <div class="stage" data-at="1" style="--d:.4s"><i>2</i><b>Syntax</b><p>Is the sentence built correctly?</p><u>syntax tree</u></div>
+            <div class="stage" data-at="1" style="--d:.65s"><i>3</i><b>Semantic</b><p>Does it make sense?</p><u>checked tree</u></div>
+            <div class="stage" data-at="1" style="--d:.9s"><i>4</i><b>Intermediate</b><p>Can we say it in tiny steps?</p><u>three-address code</u></div>
+            <div class="stage" data-at="2" style="--d:.15s"><i>5</i><b>Optimisation</b><p>Can we do less work?</p><u>shorter code</u></div>
+            <div class="stage" data-at="2" style="--d:.4s"><i>6</i><b>Target code</b><p>How does the machine say it?</p><u>C → machine code</u></div>
+            <div class="symtab" data-at="3"><b>Symbol table</b><span>every name, its type and its scope</span></div>
+            <div class="stopline" data-at="3" style="--d:.35s"><b>Error handling</b><span>an error in stage 1, 2 or 3 stops the compiler there</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="slide" id="scan" data-part="1" data-steps="2">
+    <div class="slide-head">
+        <div><p class="eyebrow">1 · Lexical analysis</p><h2>Characters become tokens</h2></div>
+        <p class="lead">The scanner reads one character at a time and groups them into words.</p>
+    </div>
+    <div class="body"><svg id="scan-svg" viewBox="0 0 860 372"></svg></div>
+</section>
+
+<section class="slide" id="dfa" data-part="1" data-steps="3">
+    <div class="slide-head">
+        <div><p class="eyebrow">1 · Lexical analysis</p><h2>How it decides: a finite automaton</h2></div>
+        <p class="lead">Every token pattern is a regular expression, and a finite automaton recognises it.</p>
+    </div>
+    <div class="body split-60">
+        <div class="panel"><svg id="dfa-svg" viewBox="0 0 560 360"></svg></div>
+        <div class="tapes" id="tapes"></div>
+    </div>
+</section>
+
+<!-- ============================ PART 2 · SYNTAX ============================ -->
+
+<section class="slide" id="parse" data-part="2" data-steps="4">
+    <div class="slide-head">
+        <div><p class="eyebrow">2 · Syntax analysis</p><h2>Tokens become a tree</h2></div>
+        <p class="lead">Recursive descent: each grammar rule is one C function, starting at the top.</p>
+    </div>
+    <div class="body parse-grid">
+        <div class="rules">
+            <div class="rule" data-now="1"><b>parse_make()</b><code>"make" type name "=" <em>expression</em> ":"</code></div>
+            <div class="rule" data-now="2"><b>parse_additive()</b><code><em>multiplicative</em> { "+" <em>multiplicative</em> }</code></div>
+            <div class="rule" data-now="3"><b>parse_multiplicative()</b><code><em>unary</em> { "*" <em>unary</em> }</code></div>
+            <p class="aside" data-at="3" style="--d:.8s"><b>*</b> sits lower than <b>+</b>, so it is done first.</p>
+        </div>
+        <div class="panel"><svg id="parse-svg" viewBox="0 0 520 300"></svg></div>
+        <div class="tokenrow" id="parse-tokens"></div>
+        <div class="errbar" data-at="4" style="--d:.5s"><b>syntax error</b>expected ':' at the end of the statement, found 'show'</div>
+    </div>
+</section>
+
+<section class="slide" id="ambig" data-part="2" data-steps="3">
+    <div class="slide-head">
+        <div><p class="eyebrow">2 · Syntax analysis</p><h2>Same tokens, two trees, two answers</h2></div>
+        <p class="lead">That is an <b>ambiguous</b> grammar, and a compiler cannot live with one.</p>
+    </div>
+    <div class="body ambig-grid">
+        <div class="grammar-swap">
+            <div data-until="3"><small>textbook grammar</small><code>E → E + E &nbsp;|&nbsp; E * E &nbsp;|&nbsp; id</code></div>
+            <div data-at="3"><small>Rill's grammar: one level per precedence</small><code>additive → multiplicative { + multiplicative } &nbsp;&nbsp; multiplicative → unary { * unary }</code></div>
+        </div>
+        <div class="panel tree-a" data-at="1"><svg id="amb-a" viewBox="0 0 400 250"></svg><div class="verdict" data-at="2" style="--d:1.2s">750.0</div><div class="stamp" data-at="3" style="--d:.3s">cannot be built</div></div>
+        <div class="panel tree-b" data-at="1" style="--d:.5s"><svg id="amb-b" viewBox="0 0 400 250"></svg><div class="verdict" data-at="2" style="--d:1.2s">160.0</div><div class="stamp" data-at="3" style="--d:.6s">the only tree</div></div>
+    </div>
+</section>
+
+<!-- ============================ PART 3 · SEMANTIC ============================ -->
+
+<section class="slide" id="sdd" data-part="3" data-steps="3">
+    <div class="slide-head">
+        <div><p class="eyebrow">3 · Semantic analysis</p><h2>Meaning climbs the tree</h2></div>
+        <p class="lead">Grammar + semantic rules = syntax-directed definition. Our class example: (3 + 4) × (5 + 6)</p>
+    </div>
+    <div class="body split-35">
+        <div>
+            <table class="sdd">
+                <thead><tr><th>Production</th><th>Semantic rule</th></tr></thead>
+                <tbody>
+                    <tr data-now="3"><td>L → E n</td><td>L.val = E.val</td></tr>
+                    <tr data-now="2"><td>E → E₁ + T</td><td>E.val = E₁.val + T.val</td></tr>
+                    <tr data-now="2,3"><td>E → T</td><td>E.val = T.val</td></tr>
+                    <tr data-now="3"><td>T → T₁ × F</td><td>T.val = T₁.val × F.val</td></tr>
+                    <tr data-now="2"><td>T → F</td><td>T.val = F.val</td></tr>
+                    <tr data-now="2"><td>F → ( E )</td><td>F.val = E.val</td></tr>
+                    <tr data-now="1,2"><td>F → digit</td><td>F.val = digit.lexval</td></tr>
+                </tbody>
+            </table>
+            <p class="aside" data-at="3" style="--d:1.5s"><b>Synthesised attributes:</b> a parent gets its value from its children, bottom-up.</p>
+        </div>
+        <div class="panel"><svg id="sdd-svg" viewBox="0 0 560 352"></svg></div>
+    </div>
+</section>
+
+<section class="slide" id="types" data-part="3" data-steps="4">
+    <div class="slide-head">
+        <div><p class="eyebrow">3 · Semantic analysis</p><h2>In Rill, types climb the same way</h2></div>
+        <p class="lead">The shape is already correct. Now we ask: does it make sense?</p>
+    </div>
+    <div class="body split-35">
+        <div class="stack">
+            <div class="symbols" id="symbols">
+                <div class="cap">Symbol table</div>
+                <div class="row head"><span>name</span><span>type</span><span>scope</span></div>
+                <div class="row" data-now="1"><span>count</span><span>number</span><span>global</span></div>
+                <div class="row rate" data-now="1"><span>rate</span><span><i class="ok">decimal</i><i class="bad">text</i></span><span>global</span></div>
+                <div class="row" data-now="3"><span>total</span><span>decimal</span><span>global</span></div>
+            </div>
+            <div class="checks">
+                <div data-at="1"><b>Scope</b>is every name declared?</div>
+                <div data-at="2"><b>Coercion</b>a number becomes a decimal when needed</div>
+                <div data-at="3"><b>Type check</b>does the value fit the variable?</div>
+            </div>
+        </div>
+        <div class="panel"><svg id="types-svg" viewBox="0 0 560 330"></svg></div>
+        <div class="errbar wide" data-at="4" style="--d:.5s"><b>semantic error</b>'*' cannot be used with text and number: both sides must be numbers</div>
+    </div>
+</section>
+
+<!-- ============================ PART 4 · INTERMEDIATE ============================ -->
+
+<section class="slide" id="why-ir" data-part="4" data-steps="1">
+    <div class="slide-head">
+        <div><p class="eyebrow">4 · Intermediate code</p><h2>Why not go straight to the machine?</h2></div>
+        <p class="lead">Five languages, four machines. How many translators do we have to write?</p>
+    </div>
+    <div class="body split-70">
+        <svg id="ir-svg" viewBox="0 0 560 360"></svg>
+        <div class="bigcount">
+            <div data-until="1"><small>m × n</small><b>20</b><span>complete translators</span></div>
+            <div data-at="1" style="--d:.7s"><small>m + n</small><b class="cyan">9</b><span>5 front ends and 4 back ends, sharing <em>one</em> optimiser</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="slide" id="tac" data-part="4" data-steps="2">
+    <div class="slide-head">
+        <div><p class="eyebrow">4 · Intermediate code</p><h2>Flatten the tree: three-address code</h2></div>
+        <p class="lead">One operation per line: <code>x = y op z</code>. Temporaries hold the in-between results.</p>
+    </div>
+    <div class="body split-45">
+        <div class="panel"><svg id="tac-svg" viewBox="0 0 400 330"></svg></div>
+        <table class="quads">
+            <thead><tr><th>Three-address code</th><th data-at="2">op</th><th data-at="2">arg1</th><th data-at="2">arg2</th><th data-at="2">result</th></tr></thead>
+            <tbody id="quads"></tbody>
+            <caption data-at="2" style="--d:.6s">The same code as <b>quadruples</b>: op, arg1, arg2, result</caption>
+        </table>
+    </div>
+</section>
+
+<section class="slide" id="jumps" data-part="4" data-steps="2">
+    <div class="slide-head">
+        <div><p class="eyebrow">4 · Intermediate code</p><h2>Decisions become jumps</h2></div>
+        <p class="lead">A machine has no <code>when</code>. It only has labels, and jumps to them.</p>
+    </div>
+    <div class="body split-45">
+        <div class="stack">
+            <div class="window">
+                <div class="window-bar"><i></i><i></i><i></i><span>Rill</span></div>
+<pre class="code lg" data-lang="rill">make number score = 75:
+when (score >= 50) {
+    show ("Pass"):
+} otherwise {
+    show ("Fail"):
+}:</pre>
+            </div>
+            <div class="runs">
+                <div data-at="1" data-now="1">score = 75<b data-at="1" style="--d:3.2s">Pass</b></div>
+                <div data-at="2" data-now="2">score = 30<b data-at="2" style="--d:3.2s">Fail</b></div>
+            </div>
+        </div>
+        <div class="panel"><svg id="jump-svg" viewBox="0 0 470 350"></svg></div>
+    </div>
+</section>
+
+<!-- ============================ PART 5 · OPTIMISATION ============================ -->
+
+<section class="slide" id="peep" data-part="5" data-steps="4">
+    <div class="slide-head">
+        <div><p class="eyebrow">5 · Code optimisation</p><h2>Looking through a peephole</h2></div>
+        <p class="lead">The optimiser slides a small window over the code and improves what it sees.</p>
+    </div>
+    <div class="body split-55">
+        <div class="lensbox"><div class="lens"></div><div id="peep-lines"></div></div>
+        <div class="cards-stack">
+            <div class="tech" data-until="1"><h3>Our line, five instructions</h3><p>Each one costs time when the program runs. Which ones do we really need?</p></div>
+            <div class="tech" data-only="1"><h3>Constant folding</h3><p>60 never changes, so convert it <b>now</b>, not every time the program runs.</p></div>
+            <div class="tech" data-only="2"><h3>Constant propagation</h3><p>t1 is always 60.0, so use 60.0 directly. The line for t1 can go.</p></div>
+            <div class="tech" data-only="3"><h3>Redundant copy removed</h3><p>t4 only carries the value to total. Skip the middleman.</p></div>
+            <div class="tech big" data-at="4"><h3>5 → 3 instructions</h3><p>Same answer: <b>160.0</b></p></div>
+        </div>
+    </div>
+</section>
+
+<section class="slide" id="shrink" data-part="5" data-steps="5">
+    <div class="slide-head">
+        <div><p class="eyebrow">5 · Code optimisation</p><h2>A badly written program goes on a diet</h2></div>
+        <p class="lead">Real output of our optimiser on <code>5_optimisation.rill</code>, grouped by technique.</p>
+    </div>
+    <div class="body split-55">
+        <div class="window"><div id="shrink-lines"></div></div>
+        <div class="shrink-side">
+            <div class="meter"><b id="shrink-count">26</b><span>instructions</span><div class="meter-bar"><i></i></div></div>
+            <div class="techs">
+                <div data-now="1" data-done="1"><b>Constant folding and propagation</b><code>60 * 60 → 3600</code></div>
+                <div data-now="2" data-done="2"><b>Algebraic simplification</b><code>x * 1 → x &nbsp; x + 0 → x</code></div>
+                <div data-now="3" data-done="3"><b>Strength reduction</b><code>x * 2 → x + x</code></div>
+                <div data-now="4" data-done="4"><b>Unreachable code</b><code>after break → gone</code></div>
+                <div data-now="5" data-done="5"><b>Useless jumps and labels</b><code>goto next line → gone</code></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================ PART 6 · TARGET ============================ -->
+
+<section class="slide" id="toc" data-part="6" data-steps="3">
+    <div class="slide-head">
+        <div><p class="eyebrow">6 · Target code</p><h2>Rill in, C out</h2></div>
+        <p class="lead">C runs on almost every machine, so by targeting C, Rill does too.</p>
+    </div>
+    <div class="body sidebyside">
+        <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>demo.rill</span></div><div class="pairs" id="pair-rill"></div></div>
+        <div class="window"><div class="window-bar"><i></i><i></i><i></i><span>demo.c · generated by our compiler</span></div><div class="pairs" id="pair-c"></div></div>
+        <div class="mapping">
+            <div data-now="1" data-at="1"><code>number, decimal</code><i>→</i><code>long long, double</code></div>
+            <div data-now="2" data-at="2"><code>when, otherwise</code><i>→</i><code>if, else</code></div>
+            <div data-now="3" data-at="3"><code>repeat (3 as day)</code><i>→</i><code>for (...)</code></div>
+        </div>
+    </div>
+</section>
+
+<section class="slide" id="cpu" data-part="6" data-steps="2">
+    <div class="slide-head">
+        <div><p class="eyebrow">6 · Target code</p><h2>The last mile: registers</h2></div>
+        <p class="lead">The C compiler finishes the job. This is our line on the simple machine from our notes.</p>
+    </div>
+    <div class="body"><svg id="cpu-svg" viewBox="0 0 860 360"></svg></div>
+</section>
+
+<section class="slide" id="recap" data-part="6" data-steps="1">
+    <div class="slide-head">
+        <div><p class="eyebrow">The whole journey</p><h2>One line, six stages</h2></div>
+        <p class="lead"><code>make decimal total = count + rate * 60:</code></p>
+    </div>
+    <div class="body recap">
+        <div class="rc" style="--i:0"><h3><i>1</i>Tokens</h3><div class="mini-tokens"><span>make</span><span>decimal</span><span>total</span><span>=</span><span>count</span><span>+</span><span>rate</span><span>*</span><span>60</span><span>:</span></div></div>
+        <div class="rc" style="--i:1"><h3><i>2</i>Tree</h3><svg id="rc-tree" viewBox="0 0 240 130"></svg></div>
+        <div class="rc" style="--i:2"><h3><i>3</i>Checked tree</h3><svg id="rc-typed" viewBox="0 0 240 130"></svg></div>
+        <div class="rc" style="--i:3"><h3><i>4</i>Three-address code</h3><pre>t1 = int_to_float(60)
+t2 = rate * t1
+t3 = int_to_float(count)
+t4 = t3 + t2
+total = t4</pre></div>
+        <div class="rc" style="--i:4"><h3><i>5</i>Optimised</h3><pre>t2 = rate * 60.0
+t3 = int_to_float(count)
+total = t3 + t2</pre></div>
+        <div class="rc" style="--i:5"><h3><i>6</i>C</h3><pre>double total =
+    count + rate * 60;</pre></div>
+        <div class="final-out" data-at="1"><span>$ ./rill compile journey.rill</span><b>Total: 160.0</b></div>
+    </div>
+</section>
+
+<section class="slide" id="live" data-part="6" data-steps="0">
+    <div class="slide-head">
+        <div><p class="eyebrow">Live</p><h2>Now the real compiler</h2></div>
+        <p class="lead">Every stage you just saw, running for real.</p>
+    </div>
+    <div class="body">
+        <div class="window term">
+            <div class="window-bar"><i></i><i></i><i></i><span>terminal</span></div>
+            <div class="cmds">
+                <p class="all"><i>all</i><code>./rill compile programs/journey.rill <b>--show-all</b></code></p>
+                <p><i>1</i><code>./rill compile programs/stages/1_lexer.rill <b>--show-1</b></code></p>
+                <p><i>2</i><code>./rill compile programs/stages/2_syntax.rill <b>--show-2</b></code></p>
+                <p><i>3</i><code>./rill compile programs/stages/3_semantic.rill <b>--show-3</b></code></p>
+                <p><i>4</i><code>./rill compile programs/stages/4_intermediate.rill <b>--show-4</b></code></p>
+                <p><i>5</i><code>./rill compile programs/stages/5_optimisation.rill <b>--show-4,5</b></code></p>
+                <p><i>6</i><code>./rill compile programs/stages/6_target.rill <b>--show-6</b></code></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="slide hero end" data-part="6" data-steps="0">
+    <div>
+        <h1 class="hero-title">Thank you<span>.</span></h1>
+        <p class="hero-sub">Questions?</p>
+    </div>
+    <svg class="stream" id="stream-end" viewBox="0 0 860 120" aria-hidden="true"></svg>
+</section>
+
+</main>
+
+<aside class="settings" aria-label="Scroll settings" hidden>
+    <h3>Scroll settings</h3>
+    <label for="set-distance">Scroll per step <output id="out-distance"></output></label>
+    <input id="set-distance" type="range" min="20" max="600" step="10">
+    <div class="ends"><span>a small scroll</span><span>a long scroll</span></div>
+    <label for="set-pause">Pause between steps <output id="out-pause"></output></label>
+    <input id="set-pause" type="range" min="0" max="1500" step="50">
+    <div class="ends"><span>none</span><span>1.5 s</span></div>
+    <p>Scroll now to try it. The step happens when the bar is full.</p>
+    <div class="meter-scroll"><i></i></div>
+    <div class="settings-end"><button id="set-reset" type="button">Reset</button><button id="set-close" type="button">Done</button></div>
+</aside>
+
+<div class="clicks" aria-hidden="true"></div>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+// The program from our presentation: follow line 4 through every stage.
+make number count = 10:
+make decimal rate = 2.5:
+make decimal total = count + rate * 60:
+show ("Total: " + total):

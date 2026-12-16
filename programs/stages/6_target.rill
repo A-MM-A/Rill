@@ -1,0 +1,47 @@
+// ============================================================
+// Stage 6: TARGET CODE (C)
+//
+//   ./rill compile programs/stages/6_target.rill --show-6
+//
+// The checked program is translated into C, saved in
+// programs/builds/6_target.c, compiled by the system's C compiler,
+// and run. What to point out in the C code:
+//   Rill                         C
+//   number / decimal             long long / double
+//   text / flag                  char * / bool
+//   show (...)                   printf(...)
+//   when / otherwise             if / else
+//   repeat (3 as i)              for (long long i = 1; i <= 3; i++)
+//   repeat (when c)              while (c)
+//   a / b                        rill_divide(a, b, line)  (stops with an error
+//                                instead of crashing when b is 0)
+// ============================================================
+
+make number apples = 7:
+make number people = 2:
+make decimal each = apples / people:
+make text fruit = "apple":
+make flag enough = each >= 3:
+
+when (enough) {
+    show ("Each person gets " + each + " " + fruit + "s"):
+} otherwise {
+    show ("Not enough " + fruit + "s"):
+}:
+
+repeat (3 as i) {
+    show ("Handing out round " + i):
+}:
+
+make number left = apples:
+repeat (when left > people) {
+    set left = left - people:
+}:
+show ("Left over: " + left):
+
+// ------------------------------------------------------------
+// TRY THIS: delete the "// " in front of the line below.
+// The C code compiles, but dividing by zero is caught WHILE THE
+// PROGRAM RUNS: a runtime error, with the Rill line number.
+// ------------------------------------------------------------
+// show (apples / 0):

@@ -1,4 +1,5 @@
 #include "driver/driver.h"
+#include "driver/driver_internal.h"
 #include "ast/ast.h"
 #include "codegen/codegen.h"
 #include "lexer/lexer.h"
@@ -11,8 +12,6 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-#define PATH_BUFFER 4096
 
 /*
  * The project root. The ./rill launcher sets RILL_HOME; the Makefile also
@@ -113,34 +112,42 @@ static bool write_c_file(const Program *program, const char *c_path)
     return ok;
 }
 
-int driver_compile(const char *path)
+bool driver_write_c(const Program *program, const char *source_path, BuildPaths *paths)
 {
-    Program *program = front_end(path, true);
-    if (!program) return RILL_EXIT_ERROR;
-
     char build_dir[PATH_BUFFER];
-    char c_path[PATH_BUFFER];
-    char exe_path[PATH_BUFFER];
-    char runtime_dir[PATH_BUFFER];
     char runtime_source[PATH_BUFFER];
     char runtime_copy[PATH_BUFFER];
-    char *stem = path_stem(path);
+    char *stem = path_stem(source_path);
 
     build_directory(build_dir, sizeof build_dir);
-    bool paths_ok = make_path(c_path, sizeof c_path, build_dir, stem, ".c") &&
-                    make_path(exe_path, sizeof exe_path, build_dir, stem, toolchain_exe_suffix()) &&
-                    make_path(runtime_dir, sizeof runtime_dir, rill_home(), "compiler/runtime", "") &&
-                    make_path(runtime_source, sizeof runtime_source, runtime_dir, "rill_runtime", ".h") &&
+    bool paths_ok = make_path(paths->c_path, sizeof paths->c_path, build_dir, stem, ".c") &&
+                    make_path(paths->exe_path, sizeof paths->exe_path, build_dir, stem, toolchain_exe_suffix()) &&
+                    make_path(paths->runtime_dir, sizeof paths->runtime_dir, rill_home(), "compiler/runtime", "") &&
+                    make_path(runtime_source, sizeof runtime_source, paths->runtime_dir, "rill_runtime", ".h") &&
                     make_path(runtime_copy, sizeof runtime_copy, build_dir, "rill_runtime", ".h");
     free(stem);
 
     /* The runtime header goes next to the generated C file, so that file can be
      * compiled on its own (e.g. `cc hello.c`) and behaves like the Rill program. */
-    bool generated = paths_ok && dir_ensure(build_dir) && write_c_file(program, c_path) &&
-                     file_copy(runtime_source, runtime_copy);
+    return paths_ok && dir_ensure(build_dir) && write_c_file(program, paths->c_path) &&
+           file_copy(runtime_source, runtime_copy);
+}
+
+const char *driver_home(void)
+{
+    return rill_home();
+}
+
+int driver_compile(const char *path)
+{
+    Program *program = front_end(path, true);
+    if (!program) return RILL_EXIT_ERROR;
+
+    BuildPaths paths;
+    bool generated = driver_write_c(program, path, &paths);
     program_free(program);
     if (!generated) return RILL_EXIT_ERROR;
 
-    if (!toolchain_compile(c_path, exe_path, runtime_dir)) return RILL_EXIT_ERROR;
-    return toolchain_run(exe_path);
+    if (!toolchain_compile(paths.c_path, paths.exe_path, paths.runtime_dir)) return RILL_EXIT_ERROR;
+    return toolchain_run(paths.exe_path);
 }

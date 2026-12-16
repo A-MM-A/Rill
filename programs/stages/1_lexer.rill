@@ -1,0 +1,46 @@
+// ============================================================
+// Stage 1: LEXICAL ANALYSIS (the lexer)
+//
+//   ./rill compile programs/stages/1_lexer.rill --show-1
+//
+// The lexer reads the program character by character and groups the
+// characters into TOKENS. What to point out in the token table:
+//   - "make" and "number" are KEYWORDS; "age" is an IDENTIFIER (a name)
+//   - 20 is a NUMBER_LITERAL; 1.75 is a DECIMAL_LITERAL
+//   - "Hi\tthere" is ONE TEXT_LITERAL token, quotes and all
+//   - ">=" is ONE token (GREATER_EQUAL), not ">" followed by "="
+//   - comments and spaces are skipped: they never become tokens
+//   - every token records its line:column position
+//   - the last token is always EOF (end of file)
+// ============================================================
+
+make number age = 20:
+make decimal height = 1.75:
+make text greeting = "Hi\tthere":    /* this comment is skipped too */
+make flag adult = age >= 18:
+show (greeting + ", adult: " + adult):
+
+
+// ------------------------------------------------------------
+// LEXICAL ERRORS: delete the "// " in front of ONE error line,
+// run the command again, then put the "// " back.
+// The lexer stops at the first error it finds.
+// ------------------------------------------------------------
+
+// Error 1: a character that is not part of Rill
+// make number price = 50#:
+
+// Error 2: text with no closing quote
+// make text name = "Rill:
+
+// Error 3: letters straight after a number
+// make number count = 12abc:
+
+// Error 4: a decimal point with no digits after it
+// make decimal rate = 5.:
+
+// Error 5: a lone "!" (Rill writes "not", and "!=" for not equal)
+// make flag child = !adult:
+
+// Error 6: a comment that is never closed
+// /* this comment never ends

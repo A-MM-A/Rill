@@ -1,0 +1,25 @@
+1. LEXICAL ANALYSIS
+4:1       MAKE              make
+Result: 59 tokens, no lexical errors
+2. SYNTAX ANALYSIS
+Make number price
+Result: no syntax errors
+3. SEMANTIC ANALYSIS
+day              number    loop counter   block (level 1)    13:1
+Result: no semantic errors
+How it was optimised, step by step:
+4. INTERMEDIATE CODE GENERATION
+t1 = 2 * 50
+t2 = int_to_float(price)
+ifFalse t5 goto L2
+1     *             2                50               t1
+5. CODE OPTIMISATION
+price = 100
+t5 = total > 100.0
+day = day + 1
+6. TARGET CODE (C)
+The code has been converted to C in
+Result: compiled successfully with no errors
+Expensive: 100.5
+Day 3
+Exit code = 0

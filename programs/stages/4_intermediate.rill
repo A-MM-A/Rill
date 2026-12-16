@@ -1,0 +1,45 @@
+// ============================================================
+// Stage 4: INTERMEDIATE CODE GENERATION (three-address code)
+//
+//   ./rill compile programs/stages/4_intermediate.rill --show-4
+//
+// The checked AST is flattened into THREE-ADDRESS CODE: each line
+// does at most ONE operation, like  x = y op z.
+// What to point out:
+//   - "a + b * c - 1" becomes t1 = b * c, t2 = a + t1, t3 = t2 - 1:
+//     the temporaries t1, t2, t3 hold the in-between results
+//   - "total / 2" makes a decimal, so the numbers are converted first:
+//     int_to_float(...)  (an implicit type conversion, a coercion)
+//   - "when / otherwise" becomes labels and jumps:
+//     ifFalse ... goto L2   (skip the block when the condition is false)
+//   - the loop jumps back to its start label until the condition is false
+//   - the quadruple table shows the same code as  op | arg1 | arg2 | result
+// ============================================================
+
+make number a = 5:
+make number b = 3:
+make number c = 2:
+make number total = a + b * c - 1:
+make decimal half = total / 2:
+
+when (total > 8) {
+    show ("Big: " + half):
+} otherwise {
+    show ("Small: " + half):
+}:
+
+make number count = 0:
+repeat (when count < 2) {
+    set count = count + 1:
+}:
+show ("Counted to " + count):
+
+// ------------------------------------------------------------
+// TRY THIS: delete the "// " in front of a line and see the new code.
+// ------------------------------------------------------------
+
+// "and" only checks its right side when it is needed: watch for the extra jump
+// show (total > 5 and count == 2):
+
+// "otherwise when" adds another test and another label
+// when (total > 20) { show ("huge"): } otherwise when (total > 8) { show ("big"): }:

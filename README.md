@@ -68,6 +68,8 @@ Run commands from the project root. File paths are relative to where you are, or
 | Command | Purpose |
 | --- | --- |
 | `./rill compile <file>` | Check the program, generate C, compile it, and run it. |
+| `./rill compile <file> --show-all` | The same, but print what every compiler stage produces along the way. |
+| `./rill compile <file> --show-2,4` | The same, but print only the chosen stages (1 to 6). |
 | `./rill tokens <file>` | Show the tokens produced by the lexer. Nothing is generated or run. |
 | `./rill ast <file>` | Show the AST produced by the parser. Nothing is generated or run. |
 | `./rill help` | Show the commands and how to use them. |
@@ -79,6 +81,33 @@ Run commands from the project root. File paths are relative to where you are, or
 ```
 
 Runs every stage, then runs the program. The program's own output goes to the terminal as usual, and `read` statements wait for you to type. The generated C file is kept as `programs/builds/hello.c` so that you can see how Rill was translated.
+
+### `compile --show-all`
+
+```bash
+./rill compile programs/demo.rill --show-all
+```
+
+Runs the same stages as `compile`, but prints the result of each one in numbered sections:
+
+1. **Lexical analysis**: the tokens.
+2. **Syntax analysis**: the AST.
+3. **Semantic analysis**: the symbol table.
+4. **Intermediate code generation**: three-address code and quadruples.
+5. **Code optimisation**: each change the optimiser made (before, after, and why), then the optimised three-address code.
+6. **Target code**: the generated C code, which is then compiled.
+
+Then it runs the program and shows its exit code. If a stage finds errors, they are shown in that stage and the compiler stops there.
+
+To see only some stages, give their numbers instead of `all`:
+
+```bash
+./rill compile programs/demo.rill --show-3        # only the symbol table
+./rill compile programs/demo.rill --show-4,5      # intermediate code, before and after optimisation
+./rill compile programs/demo.rill --show-146      # the same as --show-1,4,6
+```
+
+[`programs/stages/`](./programs/stages/) has one short program per stage, for demonstrating it, e.g. `./rill compile programs/stages/2_syntax.rill --show-2`. Each file says which command to run and what to point out, and the first three contain example errors in comments: uncomment one to see the compiler catch it.
 
 ### `tokens`
 
@@ -139,17 +168,20 @@ Rill/
 │   ├── ast/              AST node types, constructors, printing
 │   ├── semantic/         scope, type and rule checks
 │   ├── codegen/          AST → C source code
+│   ├── ir/               three-address code and its optimiser (for --show-all)
 │   ├── toolchain/        finds the C compiler, builds and runs the program
 │   ├── runtime/          rill_runtime.h: helpers used by the generated C
 │   └── utils/            error reporting, memory and file helpers
 ├── programs/
 │   ├── hello.rill        example programs
-│   ├── example.rill
+│   ├── demo.rill         a short program for `compile --show-all`
+│   ├── stages/           one program per compiler stage (1_lexer.rill ... 6_target.rill), with example errors
 │   └── builds/           generated C files and executables (created by compile)
 └── tests/
     ├── run_tests.sh      runs all tests
     ├── run/              programs that must work, with expected output (.out)
-    └── errors/           programs that must fail, with expected errors (.err)
+    ├── errors/           programs that must fail, with expected errors (.err)
+    └── show_all/         `compile --show-...` runs, with lines the output must (or must not) contain (.expect)
 ```
 
 Each folder in `compiler/` is one module with a header (`.h`) that is its public interface. Modules talk to each other only through those headers, so each part can be built, read and tested on its own.
@@ -185,4 +217,5 @@ Any change to Rill's syntax or behaviour goes into [`language.md`](./language.md
 | Parser and AST | Done |
 | Semantic analysis | Done |
 | C code generation | Done |
-| Tests | 50 tests, all passing (`make test`) |
+| Intermediate code and optimisation (`--show-all`) | Done |
+| Tests | 68 tests, all passing (`make test`) |

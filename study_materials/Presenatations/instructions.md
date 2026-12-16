@@ -23,8 +23,11 @@ Presenatations/
     styles.css         all styling (the fixed design system, see below)
     script.js          navigation, highlighting, animations, live demos
     scripts.md         what each presenter reads, says and answers
+  final/               final presentation, all six stages (see the note below)
   <next_topic>/        same four files
 ```
+
+**`final/` is an exception to some rules in this file.** It is for **six** presenters, one per compiler stage, covers the whole compiler, and shows one slide at a time, with several steps per slide: scrolling down or up moves one step (press `S` for the scroll settings). It keeps the same colours, fonts and top bar, and has its own `styles.css` and `script.js`.
 
 No build step and no external dependencies (no CDNs, web fonts or libraries): the classroom may have no internet. Opening `index.html` in a browser must be enough.
 

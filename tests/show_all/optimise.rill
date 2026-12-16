@@ -1,0 +1,10 @@
+make number n = 4:
+make number x = n * 1 + 0:
+make number y = x * 2:
+make flag ok = n > 2 and not (y == 0):
+repeat (when ok) {
+    set n = n - 1:
+    when (n < 2) { break: show ("never"): }:
+}:
+when (true) { show ("yes"): } otherwise { show ("no"): }:
+show (x + y):

@@ -1,0 +1,45 @@
+// ============================================================
+// Stage 5: CODE OPTIMISATION
+//
+//   ./rill compile programs/stages/5_optimisation.rill --show-4,5
+//
+// This program is written badly ON PURPOSE. The optimiser improves the
+// three-address code, explains every change step by step, and the
+// program still prints exactly the same result.
+//
+// What the optimiser finds here:
+//   - constant folding:      60 * 60 is worked out now: 3600
+//   - constant propagation:  the 3600 is used directly; its temporary goes away
+//   - algebraic simplify:    "+ 0" and "* 1" do nothing, so they are removed
+//   - strength reduction:    "* 2" becomes "+" (adding is cheaper)
+//   - redundant copies:      t1 = ...; x = t1  becomes  x = ...
+//   - jump simplification:   "when (10 > 5)" is always true, so no test is needed
+//   - unreachable code:      the otherwise block can never run; neither can
+//                            the show after "break"
+// ============================================================
+
+make number per_hour = 60 * 60:
+make number hours = 5:
+make number seconds = hours * per_hour + 0:
+make number same = seconds * 1:
+make number twice = same * 2:
+
+when (10 > 5) {
+    show ("Seconds in 5 hours: " + seconds):
+} otherwise {
+    show ("This can never be printed"):
+}:
+
+repeat (when true) {
+    show ("Twice that: " + twice):
+    break:
+    show ("This comes after break, so it can never run"):
+}:
+
+// ------------------------------------------------------------
+// TRY THIS: delete the "// " in front of the line below.
+// "10 % 0" is NOT folded: working it out would be a division by zero,
+// which must stay a runtime error. The optimiser never changes what
+// the program does.
+// ------------------------------------------------------------
+// make number broken = 10 % 0:

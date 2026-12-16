@@ -3,6 +3,10 @@
 #
 #   tests/run/NAME.rill     must compile and run; its output must equal NAME.out
 #   tests/errors/NAME.rill  must fail; every line of NAME.err must appear in the error output
+#   tests/show_all/NAME.rill   is run with `compile --show-all` (or the options in
+#                              NAME.args); every line of NAME.expect must appear in the
+#                              output, except lines starting with "!", which must not;
+#                              the exit status must be the one in NAME.status (0 if none)
 #   NAME.in (optional)      is given to the program as its input
 
 cd "$(dirname "$0")/.." || exit 1
@@ -75,6 +79,39 @@ for source in tests/errors/*.rill; do
         fail "$source" "error output did not match.$missing
   actual:
 $(sed 's/^/    /' "$ERRORS")"
+    else
+        pass
+    fi
+done
+
+OUTPUT="$RILL_BUILD_DIR/show_all.txt"
+for source in tests/show_all/*.rill; do
+    [ -e "$source" ] || continue
+    name=${source%.rill}
+    options=--show-all
+    [ -f "$name.args" ] && options=$(cat "$name.args")
+    # $options is unquoted on purpose: NAME.args may hold several options.
+    ./rill compile "$source" $options < "$(input_for "$name")" > "$OUTPUT" 2>&1
+    status=$?
+    expected_status=0
+    [ -f "$name.status" ] && expected_status=$(cat "$name.status")
+    if [ "$status" -ne "$expected_status" ]; then
+        fail "$source" "exited with status $status, expected $expected_status:
+$(cat "$OUTPUT")"
+        continue
+    fi
+    missing=""
+    while IFS= read -r line || [ -n "$line" ]; do
+        [ -z "$line" ] && continue
+        case $line in
+        !*) grep -qF -- "${line#!}" "$OUTPUT" && missing="$missing
+  should not appear: ${line#!}" ;;
+        *)  grep -qF -- "$line" "$OUTPUT" || missing="$missing
+  missing: $line" ;;
+        esac
+    done < "$name.expect"
+    if [ -n "$missing" ]; then
+        fail "$source" "output did not match.$missing"
     else
         pass
     fi

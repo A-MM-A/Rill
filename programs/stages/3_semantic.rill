@@ -1,0 +1,58 @@
+// ============================================================
+// Stage 3: SEMANTIC ANALYSIS
+//
+//   ./rill compile programs/stages/3_semantic.rill --show-3
+//
+// The program is grammatically correct; now its MEANING is checked.
+// What to point out in the symbol table:
+//   - every variable with its type and where it was declared
+//   - "bonus" is in a block: it only exists inside the when { }
+//   - "day" is a loop counter: it lives only inside the loop
+// ============================================================
+
+make number score = 75:
+make text name = "Rill":
+
+when (score > 50) {
+    make number bonus = 10:
+    show (name + " scored " + (score + bonus)):
+}:
+
+repeat (2 as day) {
+    show ("Day " + day):
+    // Error 7: changing a loop counter (it is read-only)
+    // set day = 5:
+}:
+
+// ------------------------------------------------------------
+// SEMANTIC ERRORS: delete the "// " in front of an error line,
+// run the command again, then put the "// " back.
+// Unlike the lexer and parser, semantic analysis reports EVERY
+// error it finds, so you can uncomment several at once.
+// ------------------------------------------------------------
+
+// Error 1: type mismatch (text stored in a number)
+// make number age = "twenty":
+
+// Error 2: a variable that was never declared
+// show (total):
+
+// Error 3: the same variable declared twice
+// make number score = 90:
+
+// Error 4: using a variable outside its scope ("bonus" only exists inside the when block)
+// show (bonus):
+
+// Error 5: using a variable before it has a value
+// make number points: show (points):
+
+// Error 6: a condition that is not a flag (true/false)
+// when (score) { show ("yes"): }:
+
+// Error 7: is inside the repeat loop above
+
+// Error 8: an operator used with the wrong types (text * number)
+// show (name * 2):
+
+// Error 9: break outside a loop
+// break:

@@ -1,0 +1,10 @@
+
+// Variables testing
+make number cat_result = 28:	// Out of 30
+make number final_exam_result = 59:	//  Out 0f 70
+
+make decimal result:
+
+set result  = (cat_result + final_exam_result) / 100:
+
+show("Your final Result is: " + result):
